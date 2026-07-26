@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Timetable - Configuration Portal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top, #1e1b4b, #0f172a, #090d16);
+            color: #f8fafc;
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(168, 85, 247, 0.25);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 19px;
+            background: linear-gradient(135deg, #a78bfa, #f472b6, #60a5fa);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group.full {
+            grid-column: span 2;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px 16px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            color: white;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #c084fc;
+            box-shadow: 0 0 15px rgba(192, 132, 252, 0.35);
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        select option {
+            background: #1e1b4b;
+            color: white;
+        }
+
+        .btn {
+            padding: 13px 20px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.35);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(168, 85, 247, 0.45);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            width: 100%;
+            margin-top: 15px;
+            font-size: 15px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+        }
+
+        .dynamic-inputs-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 10px;
+        }
+
+        .assigned-list {
+            margin-top: 25px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .assigned-list th, .assigned-list td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .assigned-list th {
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.5);
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 1. College & Department Details -->
+        <div class="card">
+            <h2>1. College & Department Setup</h2>
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>COLLEGE NAME</label>
+                    <input type="text" id="college-name" value="Government College of Engineering" placeholder="e.g. Government College of Engineering">
+                </div>
+                <div class="form-group">
+                    <label>DEPARTMENT</label>
+                    <select id="dept-name" onchange="checkOtherDept(this)">
+                        <option value="Computer Science and Engineering (CSE)">Computer Science and Engineering (CSE)</option>
+                        <option value="Electrical and Electronics Engineering (EEE)">Electrical and Electronics Engineering (EEE)</option>
+                        <option value="Electronics and Communication (ECE)">Electronics and Communication (ECE)</option>
+                        <option value="Mechanical Engineering (MECH)">Mechanical Engineering (MECH)</option>
+                        <option value="Civil Engineering (CIVIL)">Civil Engineering (CIVIL)</option>
+                        <option value="Others">Others (Type manually)</option>
+                    </select>
+                    <input type="text" id="other-dept-input" placeholder="Enter your Department Name" style="display: none; margin-top: 10px;">
+                </div>
+                <div class="form-group">
+                    <label>YEAR & SEMESTER</label>
+                    <select id="section-name">
+                        <option value="1st Year - Semester 1">1st Year - Semester 1</option>
+                        <option value="1st Year - Semester 2">1st Year - Semester 2</option>
+                        <option value="2nd Year - Semester 3" selected>2nd Year - Semester 3</option>
+                        <option value="2nd Year - Semester 4">2nd Year - Semester 4</option>
+                        <option value="3rd Year - Semester 5">3rd Year - Semester 5</option>
+                        <option value="3rd Year - Semester 6">3rd Year - Semester 6</option>
+                        <option value="Final Year">Final Year</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Master Pool Setup (Subjects, Labs, Staff & Time Slots) -->
+        <div class="card">
+            <h2>2. Master Pool Setup (Subjects, Labs, Staff & Time Slots)</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>NO. OF THEORY SUBJECTS</label>
+                    <input type="number" id="num-subjects" min="1" max="15" value="4" oninput="generateSubjectInputs()">
+                </div>
+                <div class="form-group">
+                    <label>NO. OF LABS / PRACTICALS</label>
+                    <input type="number" id="num-labs" min="1" max="10" value="2" oninput="generateLabInputs()">
+                </div>
+                <div class="form-group full">
+                    <label>ENTER THEORY SUBJECT NAMES</label>
+                    <div id="subject-inputs-wrapper" class="dynamic-inputs-container"></div>
+                </div>
+                <div class="form-group full" style="margin-top: 5px;">
+                    <label>ENTER LAB / PRACTICAL NAMES</label>
+                    <div id="lab-inputs-wrapper" class="dynamic-inputs-container"></div>
+                </div>
+                <div class="form-group full" style="margin-top: 5px;">
+                    <label>TOTAL NUMBER OF STAFF MEMBERS</label>
+                    <input type="number" id="num-staff" min="1" max="15" value="4" oninput="generateStaffInputs()" style="margin-bottom: 10px;">
+                    <div id="staff-inputs-wrapper" class="dynamic-inputs-container"></div>
+                </div>
+                <!-- Time Slots Customization -->
+                <div class="form-group full" style="margin-top: 5px;">
+                    <label>TOTAL NO. OF TIME SLOTS (Periods per day)</label>
+                    <input type="number" id="num-slots" min="1" max="10" value="8" oninput="generateSlotInputs()" style="margin-bottom: 10px;">
+                    <div id="slot-inputs-wrapper" class="dynamic-inputs-container"></div>
+                </div>
+            </div>
+            <button type="button" class="btn" style="margin-top: 10px;" onclick="saveMasterLists()">💾 Save Master Pools & Enable Dropdowns</button>
+        </div>
+
+        <!-- 3. Manual Timetable Slot Assignment via Dropdowns -->
+        <div class="card">
+            <h2>3. Manual Timetable Slot Assignment</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>SELECT DAY</label>
+                    <select id="slot-day">
+                        <option value="monday">Monday</option>
+                        <option value="tuesday">Tuesday</option>
+                        <option value="wednesday">Wednesday</option>
+                        <option value="thursday">Thursday</option>
+                        <option value="friday">Friday</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>TIME SLOT</label>
+                    <select id="slot-time">
+                        <option value="">-- Select Time Slot --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>CHOOSE TYPE (THEORY / LAB)</label>
+                    <select id="slot-type" onchange="toggleSlotTypeSelection()">
+                        <option value="theory">Theory Subject</option>
+                        <option value="lab">Lab / Practical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="dynamic-subject-label">SELECT THEORY SUBJECT</label>
+                    <!-- Theory Dropdown -->
+                    <select id="slot-subject-theory">
+                        <option value="">-- Select Theory Subject --</option>
+                    </select>
+                    <!-- Lab Dropdown (Initially hidden) -->
+                    <select id="slot-subject-lab" style="display: none;">
+                        <option value="">-- Select Lab / Practical --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>SELECT STAFF MEMBER</label>
+                    <select id="slot-staff">
+                        <option value="">-- Select Staff Member --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ROOM NUMBER</label>
+                    <input type="text" id="slot-room" value="LH - 101" placeholder="e.g. LH - 101 or CSE Lab-1">
+                </div>
+            </div>
+            <button type="button" class="btn full" onclick="addSlotToTimetable()" style="width:100%; margin-top:5px;">➕ Add Slot to Schedule</button>
+
+            <!-- Preview Added Slots -->
+            <table class="assigned-list">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Time</th>
+                        <th>Subject / Lab</th>
+                        <th>Staff</th>
+                        <th>Room</th>
+                    </tr>
+                </thead>
+                <tbody id="preview-slots-body">
+                    <tr><td colspan="5" style="color: #64748b; text-align: center; font-style: italic;">No slots added yet. Add slots above!</td></tr>
+                </tbody>
+            </table>
+
+            <button type="button" class="btn btn-success" onclick="saveAndGoToSchedule()">🚀 Generate Final Schedule Page</button>
+        </div>
+    </div>
+
+    <script>
+        let manualTimetableData = {
+            monday: [], tuesday: [], wednesday: [], thursday: [], friday: []
+        };
+
+        window.onload = function() {
+            generateSubjectInputs();
+            generateLabInputs();
+            generateStaffInputs();
+            generateSlotInputs();
+            saveMasterLists(true); // Silent save on load
+        };
+
+        function checkOtherDept(select) {
+            const otherInput = document.getElementById('other-dept-input');
+            if (select.value === 'Others') {
+                otherInput.style.display = 'block';
+                otherInput.focus();
+            } else {
+                otherInput.style.display = 'none';
+                otherInput.value = '';
+            }
+        }
+
+        function generateSubjectInputs() {
+            const count = parseInt(document.getElementById('num-subjects').value) || 0;
+            const wrapper = document.getElementById('subject-inputs-wrapper');
+            let html = '';
+            const defaults = ["Database Management Systems", "Operating Systems", "Computer Networks", "Software Engineering"];
+            for (let i = 0; i < count; i++) {
+                let val = defaults[i] || `Subject ${i+1}`;
+                html += `<input type="text" class="sub-input" value="${val}" placeholder="Theory Subject ${i+1}">`;
+            }
+            wrapper.innerHTML = html;
+        }
+
+        function generateLabInputs() {
+            const count = parseInt(document.getElementById('num-labs').value) || 0;
+            const wrapper = document.getElementById('lab-inputs-wrapper');
+            let html = '';
+            const defaults = ["DBMS Lab", "Networks Lab"];
+            for (let i = 0; i < count; i++) {
+                let val = defaults[i] || `Lab ${i+1}`;
+                html += `<input type="text" class="lab-input" value="${val}" placeholder="Lab / Practical ${i+1}">`;
+            }
+            wrapper.innerHTML = html;
+        }
+
+        function generateStaffInputs() {
+            const count = parseInt(document.getElementById('num-staff').value) || 0;
+            const wrapper = document.getElementById('staff-inputs-wrapper');
+            let html = '';
+            const defaults = ["Dr. Ramesh", "Prof. Priya", "Dr. Kumar", "Prof. Anitha"];
+            for (let i = 0; i < count; i++) {
+                let val = defaults[i] || `Staff ${i+1}`;
+                html += `<input type="text" class="staff-input" value="${val}" placeholder="Staff Member ${i+1}">`;
+            }
+            wrapper.innerHTML = html;
+        }
+
+        function generateSlotInputs() {
+            const count = parseInt(document.getElementById('num-slots').value) || 0;
+            const wrapper = document.getElementById('slot-inputs-wrapper');
+            let html = '';
+            const defaults = [
+                "09:05 - 09:55", "09:55 - 10:45", 
+                "10:55 - 11:45", "11:45 - 12:35", 
+                "01:30 - 02:20", "02:20 - 03:10", 
+                "03:10 - 04:00", "04:00 - 04:50"
+            ];
+            for (let i = 0; i < count; i++) {
+                let val = defaults[i] || `09:00 - 10:00`;
+                html += `<input type="text" class="slot-input" value="${val}" placeholder="Slot ${i+1}">`;
+            }
+            wrapper.innerHTML = html;
+        }
+
+        function saveMasterLists(isSilent = false) {
+            const subInputs = document.querySelectorAll('.sub-input');
+            const labInputs = document.querySelectorAll('.lab-input');
+            const staffInputs = document.querySelectorAll('.staff-input');
+            const slotInputs = document.querySelectorAll('.slot-input');
+
+            let subjects = [];
+            subInputs.forEach(i => { if(i.value.trim()) subjects.push(i.value.trim()); });
+
+            let labs = [];
+            labInputs.forEach(i => { if(i.value.trim()) labs.push(i.value.trim()); });
+
+            let staffs = [];
+            staffInputs.forEach(i => { if(i.value.trim()) staffs.push(i.value.trim()); });
+
+            let slots = [];
+            slotInputs.forEach(i => { if(i.value.trim()) slots.push(i.value.trim()); });
+
+            if(subjects.length === 0 || labs.length === 0 || staffs.length === 0 || slots.length === 0) {
+                if(!isSilent) alert("Please fill all master lists and time slots!");
+                return;
+            }
+
+            localStorage.setItem('masterSubjects', JSON.stringify(subjects));
+            localStorage.setItem('masterLabs', JSON.stringify(labs));
+            localStorage.setItem('masterStaffs', JSON.stringify(staffs));
+            localStorage.setItem('masterTimeSlots', JSON.stringify(slots));
+
+            loadSavedMasterListsToDropdowns();
+        }
+
+        function loadSavedMasterListsToDropdowns() {
+            const subjects = JSON.parse(localStorage.getItem('masterSubjects')) || ["Database Management Systems", "Operating Systems"];
+            const labs = JSON.parse(localStorage.getItem('masterLabs')) || ["DBMS Lab"];
+            const staffs = JSON.parse(localStorage.getItem('masterStaffs')) || ["Dr. Ramesh", "Prof. Priya"];
+            const slots = JSON.parse(localStorage.getItem('masterTimeSlots')) || ["09:05 - 09:55", "09:55 - 10:45"];
+
+            const subTheoryDropdown = document.getElementById('slot-subject-theory');
+            const subLabDropdown = document.getElementById('slot-subject-lab');
+            const staffDropdown = document.getElementById('slot-staff');
+            const timeDropdown = document.getElementById('slot-time');
+
+            let subHtml = '<option value="">-- Select Theory Subject --</option>';
+            subjects.forEach(s => { subHtml += `<option value="${s}">${s}</option>`; });
+            subTheoryDropdown.innerHTML = subHtml;
+
+            let labHtml = '<option value="">-- Select Lab / Practical --</option>';
+            labs.forEach(l => { labHtml += `<option value="${l}">${l}</option>`; });
+            subLabDropdown.innerHTML = labHtml;
+
+            let staffHtml = '<option value="">-- Select Staff Member --</option>';
+            staffs.forEach(st => { staffHtml += `<option value="${st}">${st}</option>`; });
+            staffDropdown.innerHTML = staffHtml;
+
+            let slotHtml = '<option value="">-- Select Time Slot --</option>';
+            slots.forEach(sl => { slotHtml += `<option value="${sl}">${sl}</option>`; });
+            timeDropdown.innerHTML = slotHtml;
+        }
+
+        function toggleSlotTypeSelection() {
+            const type = document.getElementById('slot-type').value;
+            const theoryDropdown = document.getElementById('slot-subject-theory');
+            const labDropdown = document.getElementById('slot-subject-lab');
+            const label = document.getElementById('dynamic-subject-label');
+            const roomInput = document.getElementById('slot-room');
+
+            if (type === 'lab') {
+                theoryDropdown.style.display = 'none';
+                labDropdown.style.display = 'block';
+                label.innerText = 'SELECT LAB / PRACTICAL';
+                roomInput.value = 'CSE Lab-1'; 
+            } else {
+                theoryDropdown.style.display = 'block';
+                labDropdown.style.display = 'none';
+                label.innerText = 'SELECT THEORY SUBJECT';
+                roomInput.value = 'LH - 101'; 
+            }
+        }
+
+        function addSlotToTimetable() {
+            const day = document.getElementById('slot-day').value;
+            const time = document.getElementById('slot-time').value;
+            const type = document.getElementById('slot-type').value;
+            
+            let subject = '';
+            if (type === 'lab') {
+                subject = document.getElementById('slot-subject-lab').value;
+            } else {
+                subject = document.getElementById('slot-subject-theory').value;
+            }
+
+            const staff = document.getElementById('slot-staff').value;
+            const room = document.getElementById('slot-room').value.trim();
+
+            if (!time || !subject || !staff || !room) {
+                alert("Please select time slot, subject/lab, staff member, and room number!");
+                return;
+            }
+
+            manualTimetableData[day].push({ time, subject, staff, room });
+            updatePreviewTable();
+        }
+
+        function updatePreviewTable() {
+            const tbody = document.getElementById('preview-slots-body');
+            let html = '';
+            let hasData = false;
+
+            for (const [day, slots] of Object.entries(manualTimetableData)) {
+                slots.forEach(slot => {
+                    hasData = true;
+                    const isLab = slot.subject.toLowerCase().includes('lab') || slot.room.toLowerCase().includes('lab');
+                    html += `
+                        <tr>
+                            <td style="font-weight:700; text-transform:uppercase; color:#c084fc;">${day}</td>
+                            <td>${slot.time}</td>
+                            <td style="font-weight:600; color:#f472b6;">${slot.subject} ${isLab ? '🧪' : ''}</td>
+                            <td>${slot.staff}</td>
+                            <td>${slot.room}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            if (!hasData) {
+                tbody.innerHTML = `<tr><td colspan="5" style="color: #64748b; text-align: center; font-style: italic;">No slots added yet. Add slots above!</td></tr>`;
+            } else {
+                tbody.innerHTML = html;
+            }
+        }
+
+        // Updated function to send data to Node.js backend instead of just localStorage
+        async function saveAndGoToSchedule() {
+            const college = document.getElementById('college-name').value.trim();
+            
+            let department = document.getElementById('dept-name').value;
+            if (department === 'Others') {
+                const customDept = document.getElementById('other-dept-input').value.trim();
+                if (customDept) {
+                    department = customDept;
+                } else {
+                    alert("Please enter your department name in the text box!");
+                    document.getElementById('other-dept-input').focus();
+                    return;
+                }
+            }
+
+            const section = document.getElementById('section-name').value;
+
+            let totalSlotsCount = 0;
+            for (let day in manualTimetableData) {
+                totalSlotsCount += manualTimetableData[day].length;
+            }
+
+            if (totalSlotsCount === 0) {
+                alert("Please add at least one timetable slot using the 'Add Slot to Schedule' button before proceeding!");
+                return;
+            }
+
+            const payload = {
+                college,
+                department,
+                section,
+                masterSubjects: JSON.parse(localStorage.getItem('masterSubjects')) || [],
+                masterLabs: JSON.parse(localStorage.getItem('masterLabs')) || [],
+                masterStaffs: JSON.parse(localStorage.getItem('masterStaffs')) || [],
+                masterTimeSlots: JSON.parse(localStorage.getItem('masterTimeSlots')) || [],
+                timetableData: manualTimetableData
+            };
+
+            try {
+                // Send data to backend API
+                const response = await fetch('/api/save-timetable', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // Redirect to schedule page with unique ID link parameter!
+                    window.location.href = `schedule.html?id=${result.uniqueId}`;
+                } else {
+                    alert("Error saving timetable to database: " + result.error);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Could not connect to the backend server. Make sure your server.js is running!");
+            }
+        }
+    </script>
+</body>
+</html>
